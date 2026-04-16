@@ -91,6 +91,16 @@ function addToCart(product) {
   showToast(`${product.name} agregado ✓`);
   openCart();
   animateBadge();
+
+  // Meta Pixel — AddToCart
+  if (typeof fbq === 'function') {
+    fbq('track', 'AddToCart', {
+      content_name: product.name,
+      content_ids: [product.id],
+      value: product.price,
+      currency: 'ARS'
+    });
+  }
 }
 
 function removeFromCart(id) {
@@ -189,6 +199,17 @@ function buildWhatsAppMessage() {
 
 function goToWhatsApp() {
   if (cart.length === 0) return;
+
+  // Meta Pixel — InitiateCheckout
+  if (typeof fbq === 'function') {
+    fbq('track', 'InitiateCheckout', {
+      num_items: getTotalItems(),
+      value: getTotal(),
+      currency: 'ARS',
+      content_ids: cart.map(i => i.id)
+    });
+  }
+
   const msg = buildWhatsAppMessage();
   const encoded = encodeURIComponent(msg);
   const url = `https://wa.me/${WA_NUMBER}?text=${encoded}`;
